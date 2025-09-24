@@ -1,0 +1,237 @@
+<%- include('partials/header') %>
+
+<!-- main wrapper -->
+<div class="row g-4">
+
+    <!-- left column: chart + current price + controls -->
+    <section class="col-12 col-lg-8">
+        <div class="panel">
+
+            <!-- panel header + small inline form for timespan (keeps holiday selections) -->
+            <div class="panel-head d-flex align-items-center justify-content-between">
+                <h2 class="h5 m-0"><%= symbol %> Market Price (USD)</h2>
+
+                <!-- timespan + symbol controls (when changed, we keep country/year via hidden inputs) -->
+                <form method="GET" action="/crypto" class="d-flex gap-2 align-items-center">
+
+                    <!-- preserve current holiday selection when changing span/symbol -->
+                    <input type="hidden" name="country" value="<%= selectedCountry %>" />
+                    <input type="hidden" name="year" value="<%= year %>" />
+
+                    <!-- crypto  -->
+                    <label class="small text-muted m-0" for="symbol">Crypto</label>
+                    <select id="symbol" name="symbol" class="form-select form-select-sm select-accent">
+                        <option value="BTC" <%= (symbol === 'BTC' ? 'selected' : '') %>>BTC</option>
+                    </select>
+
+                    <!-- timespan dropdown -->
+                    <label class="small text-muted m-0" for="span">Range</label>
+                    <select id="span" name="timespan" class="form-select form-select-sm select-accent" onchange="this.form.submit()">
+                        <% spans.forEach(s => { %>
+                            <option value="<%= s %>" <%= (span === s ? 'selected' : '') %>><%= s %></option>
+                        <% }) %>
+                    </select>
+
+                    <!-- manual submit  -->
+                    <button class="btn btn-sm btn-accent" type="submit">Update</button>
+                </form>
+            </div>
+
+            <!-- fixed-height wrapper for the chart (prevents infinite growth) -->
+            <div class="chart-wrap">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- current price (USD) under the chart -->
+            <div class="mt-3">
+                <div class="d-flex align-items-baseline gap-2">
+                    <strong>Current Price:</strong>
+                    <% if (currentUsd != null && !Number.isNaN(currentUsd)) { %>
+                        <span class="badge-accent">$<%= Number(currentUsd).toLocaleString() %></span>
+                        <span class="text-muted small">Live from blockchain.info/ticker</span>
+                    <% } else { %>
+                        <span class="text-muted">unavailable</span>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- right column: holiday panel (today? + upcoming) -->
+    <aside class="col-12 col-lg-4">
+        <div class="panel">
+
+            <!-- panel header + small inline form to change country/year (keeps current span/symbol) -->
+            <div class="panel-head d-flex align-items-center justify-content-between">
+                <h3 class="h6 m-0">Public Holidays</h3>
+
+                <!-- country/year controls -->
+                <form method="GET" action="/crypto" class="row gx-2 gy-1 align-items-end">
+                    <!-- preserve current crypto selections when changing country/year -->
+                    <input type="hidden" name="timespan" value="<%= span %>" />
+                    <input type="hidden" name="symbol" value="<%= symbol %>" />
+
+                    <!-- country dropdown -->
+                    <div class="col-auto">
+                        <label class="form-label mb-0 small text-muted" for="country">Country</label>
+                        <select id="country" name="country" class="form-select form-select-sm select-accent">
+                            <% countries.forEach(c => { %>
+                                <option value="<%= c.code %>" <%= (selectedCountry === c.code ? 'selected' : '') %>>
+                                    <%= c.name %> (<%= c.code %>)
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <!-- year input -->
+                    <div class="col-auto">
+                        <label class="form-label mb-0 small text-muted" for="year">Year</label>
+                        <input id="year" name="year" type="number" class="form-control form-control-sm input-dark" value="<%= year %>" />
+                    </div>
+
+                    <!-- submit -->
+                    <div class="col-auto">
+                        <button class="btn btn-sm btn-accent" type="submit">Refresh</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- today’s status (holiday or not) -->
+            <div class="vstack gap-2">
+                <% if (isTodayHoliday) { %>
+                    <div class="alert alert-success mb-2">🎉 Today (<%= todayISO %>) is a public holiday in <%= selectedCountry %>.</div>
+                <% } else { %>
+                    <div class="alert alert-secondary mb-2">Today (<%= todayISO %>) is not a public holiday in <%= selectedCountry %>.</div>
+                <% } %>
+            </div>
+
+            <!-- upcoming holiday table -->
+            <div>
+                <!-- header -->
+                <h4 class="h6 mb-2">Upcoming</h4>
+
+                <!-- check if there are no upcoming holidays -->
+                <% if (!upcoming.length) { %>
+                    <!-- if none, display text to user: -->
+                    <div class="empty"><p>No more holidays this year for <%= selectedCountry %>.</p></div>
+                    
+                    <!-- otherwise we will display a table to the user -->
+                    <% } else { %>
+                    <!-- table div -->
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 140px;">Date</th>
+                                    <th>Local Name</th>
+                                    <th>English Name</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <!-- loop through upcoming holidays and display in table -->
+                                <% upcoming.forEach(h => { %>
+                                    <tr>
+                                        <td><%= h.date %></td>
+                                        <td><%= h.localName %></td>
+                                        <td><%= h.name %></td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- sembed the chart series as JSON (keeps JS clean and avoids escaping issues) -->
+<script id="series-data" type="application/json"><%- JSON.stringify(series || []) %></script>
+
+<!-- chart.js from CDN (used for the line chart for bitcoin display ) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- script for chart.js -->
+<script>
+    // initialize the chart once the page is ready
+    (function () {
+
+        // read and parse the embedded JSON time series data
+        var dataEl = document.getElementById('series-data');
+
+        var raw = [];
+
+        // check for data
+        if (dataEl) {
+            // try to get content
+            try {
+
+                // set data to variable
+                raw = JSON.parse(dataEl.textContent || '[]');
+
+            // otherwise catch error, failed to parse sereis
+            } catch (e) {
+                console.warn('Failed to parse series JSON', e);
+            }
+        }
+
+        // if we have no data, bail out 
+        if (!Array.isArray(raw) || raw.length === 0) {
+            
+            // warn in console
+            
+            console.warn('No series data to chart.');
+            
+            // return
+            return;
+        }
+
+        // format axes for the chart
+        var labels = raw.map(p => {
+
+            // unix seconds -> ms (convert)
+            var d = new Date(p.x * 1000);
+
+            // return to local date string
+            return d.toLocaleDateString();
+        });
+        var values = raw.map(p => p.y);
+
+        // create (or replace) the chart in a stable height wrapper
+        var ctx = document.getElementById('priceChart').getContext('2d');
+
+        // if we have the price chart window already
+        if (window.__priceChart) {
+
+            // delete it so we can make a new one
+            try { window.__priceChart.destroy(); } catch (_) {}
+        }
+
+        // initialize a new chart
+        window.__priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'BTC market price (USD)',
+                    data: values,
+                    fill: false,
+                    tension: 0.25
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { legend: { display: true } },
+                scales: { 
+                    x: { ticks: { autoSkip: true, maxTicksLimit: 8 } },
+                    y: { beginAtZero: false }
+                }
+            }
+        });
+    })();
+</script>
+
+<%- include('partials/footer') %>

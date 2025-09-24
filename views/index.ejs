@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<!-- main wrapper -->
+<div class="page-center">
+
+    <!-- single column: user picks a time range (and symbol if we expand later) -->
+    <section class="panel panel-narrow">
+
+        <!-- panel header -->
+        <div class="panel-head">
+            <h2 class="h5 m-0">Bitcoin Trend & Holidays</h2>
+        </div>
+
+        <!-- short description -->
+        <p class="mb-3">
+            Choose the time range for the Bitcoin price chart. You will then also see if today is a holiday,
+            and the upcoming holidays.
+        </p>
+
+        <!-- simple form: go to /crypto with the selected timespan -->
+        <form method="GET" action="/crypto" class="d-flex gap-2 align-items-end">
+
+            <!-- timespan dropdown -->
+            <div class="flex-grow-1">
+                <label class="form-label" for="timespan">Time range</label>
+                <select id="timespan" name="timespan" class="form-select input-dark">
+                    <% spans.forEach(s => { %>
+                        <option value="<%= s %>"><%= s %></option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <!-- symbol selector (UI only for now; charts provide BTC series) -->
+            <div>
+                <label class="form-label" for="symbol">Crypto</label>
+                <select id="symbol" name="symbol" class="form-select input-dark">
+                    <option value="BTC" selected>BTC (Bitcoin)</option>
+                </select>
+            </div>
+
+            <!-- submit button -->
+            <button class="btn btn-accent" type="submit">See Results</button>
+        </form>
+    </section>
+</div>
+
+<%- include('partials/footer') %>

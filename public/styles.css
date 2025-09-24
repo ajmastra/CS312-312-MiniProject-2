@@ -1,0 +1,176 @@
+:root {
+    --bg: #121317;          /* dark gray for background */
+    --surface: #1e2329;     /* cards/panels */
+    --surface-2: #242b33;   /* contrast surface */
+    --text: #e6edf3;        /* primary text */
+    --muted: #9fb3c8;       /* secondary text */
+    --accent: #64b5f6;      /* light blue */
+    --accent-2: #8ecbff;    /* lighter blue (hovers) */
+    --danger: #ff6b6b;      /* red-ish for delete actions etc */
+    --border: #2b333b;      /* borders */
+    --input-bg: #15191e;    /* input backgrounds */
+}
+
+/* global styles */
+.app {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* header and footer styles */
+.app-header,
+.app-footer {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+.app-footer {
+    border-top: 1px solid var(--border);
+    border-bottom: none;
+}
+
+/* brand + nav link styles */
+.brand {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+.brand:hover {
+    color: var(--accent);
+}
+
+.nav-link {
+    color: var(--muted);
+    text-decoration: none;
+    margin-left: 1rem;
+}
+.nav-link:hover {
+    color: var(--accent);
+}
+
+/* card styles */
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem;
+}
+.panel + .panel {
+    margin-top: 1rem;
+}
+
+.panel-head {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+/* empty state styles */
+.empty {
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    color: var(--muted);
+}
+
+/* input styles */
+.input-dark,
+.input-dark:focus,
+.form-select.input-dark {
+    background: var(--input-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+}
+.input-dark::placeholder {
+    color: #7d8b99;
+}
+
+/* button styles */
+.btn {
+    border-radius: 10px;
+}
+
+.btn-accent {
+    background: var(--accent);
+    color: #0c1116;
+    border: none;
+}
+.btn-accent:hover {
+    background: var(--accent-2);
+    color: #0c1116;
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.btn-outline-accent {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+.btn-outline-accent:hover {
+    color: #0c1116;
+    background: var(--accent);
+}
+
+.btn-danger-ghost {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--border);
+}
+.btn-danger-ghost:hover {
+    border-color: var(--danger);
+    color: #ffdede;
+}
+
+/* badges and select styles */
+.badge-accent {
+    background: rgba(100, 181, 246, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(100, 181, 246, 0.35);
+    padding: 0.35rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+.select-accent {
+    border-color: var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+}
+.select-accent:focus {
+    border-color: var(--accent);
+}
+
+/* chart sizing (fixed-height wrapper prevents infinite growth) */
+.chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 360px;
+}
+.chart-wrap canvas {
+    width: 100% !important; /* fill wrapper width */
+    height: 100% !important;/* fill wrapper height */
+    display: block;         /* remove inline-block gaps */
+}
+
+/* homepage centering helper */
+.page-center {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* landing panel max width */
+.panel-narrow {
+    width: 100%;
+    max-width: 720px; 
+}
